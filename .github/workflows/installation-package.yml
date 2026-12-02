@@ -29,8 +29,8 @@ jobs:
         run: dotnet publish Practica20261118/Practica20261118.csproj --configuration Release --output "$RUNNER_TEMP/${{ steps.package.outputs.name }}"
 
       - name: Create ZIP package
-        working-directory: ${{ runner.temp }}
-        run: zip -r "${{ steps.package.outputs.name }}.zip" "${{ steps.package.outputs.name }}"
+        working-directory: ${{ runner.temp }}/${{ steps.package.outputs.name }}
+        run: zip -r "$RUNNER_TEMP/${{ steps.package.outputs.name }}.zip" .
 
       - name: Upload installation package
         uses: actions/upload-artifact@v4
