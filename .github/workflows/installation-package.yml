@@ -1,0 +1,41 @@
+name: Build installation package
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set package name
+        id: package
+        run: echo "name=instalacion-$(date -u +'%Y-%m-%d_%H-%M-%S')" >> "$GITHUB_OUTPUT"
+
+      - name: Publish application
+        run: dotnet publish Practica20261118/Practica20261118.csproj --configuration Release --output "$RUNNER_TEMP/${{ steps.package.outputs.name }}"
+
+      - name: Create ZIP package
+        working-directory: ${{ runner.temp }}
+        run: zip -r "${{ steps.package.outputs.name }}.zip" "${{ steps.package.outputs.name }}"
+
+      - name: Upload installation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.package.outputs.name }}.zip
+          if-no-files-found: error
+          retention-days: 30
